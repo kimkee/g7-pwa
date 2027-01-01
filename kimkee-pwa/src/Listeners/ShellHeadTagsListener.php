@@ -72,6 +72,16 @@ class ShellHeadTagsListener implements HookListenerInterface
             'attrs' => [
                 'name' => 'theme-color',
                 'content' => $settings['theme_color'],
+                'media' => '(prefers-color-scheme: light)',
+            ],
+        ];
+
+        $list[] = [
+            'tag' => 'meta',
+            'attrs' => [
+                'name' => 'theme-color',
+                'content' => $settings['theme_color_dark'],
+                'media' => '(prefers-color-scheme: dark)',
             ],
         ];
 

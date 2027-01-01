@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/lang/ko/).
 
+## [1.0.2] - 2027-01-01
+
+### Added
+- 라이트/다크 모드별 상단 테마 색상 분리 설정(`theme_color` 기본 `#ffffff`, `theme_color_dark` 기본 `#1e2939`)
+- 초기 문서 `<head>` 에 `prefers-color-scheme` 기반 `theme-color` 메타 태그 2종 출력
+- `<html data-g7-color-scheme>` 및 `.dark` 클래스 변화를 `MutationObserver` 로 감지해 사이트 내 테마 토글 시 모바일 상단바 색상 실시간 동기화
+
+### Fixed
+- 오프라인 화면 버튼 색상이 밝은 `theme_color`(`#ffffff` 등)일 때도 글자가 잘 보이도록 대비 색상 자동 선택
+
 ## [1.0.1] - 2027-01-01
 
 ### Fixed

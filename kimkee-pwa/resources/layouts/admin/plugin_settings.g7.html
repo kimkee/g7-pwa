@@ -155,8 +155,19 @@
               <p class="kpwa-hint">$t:kimkee-pwa.settings.fields.theme_color.hint</p>
             </div>
             <div>
-              <input type="text" id="kpwa_theme_color" name="theme_color" placeholder="#111827" class="kpwa-input" disabled="{{_computed.isPluginReadOnly}}"/>
+              <input type="text" id="kpwa_theme_color" name="theme_color" placeholder="#ffffff" class="kpwa-input" disabled="{{_computed.isPluginReadOnly}}"/>
               <span data-if="{{_local.errors?.theme_color}}" class="kpwa-error">{{_local.errors?.theme_color?.[0]}}</span>
+            </div>
+          </div>
+          <div data-ref="field_theme_color_dark" class="kpwa-field">
+            <responsive on="1024-" class-merge="kpwa-field--wide"/>
+            <div>
+              <label class="kpwa-label" htmlFor="kpwa_theme_color_dark">$t:kimkee-pwa.settings.fields.theme_color_dark.label</label>
+              <p class="kpwa-hint">$t:kimkee-pwa.settings.fields.theme_color_dark.hint</p>
+            </div>
+            <div>
+              <input type="text" id="kpwa_theme_color_dark" name="theme_color_dark" placeholder="#1e2939" class="kpwa-input" disabled="{{_computed.isPluginReadOnly}}"/>
+              <span data-if="{{_local.errors?.theme_color_dark}}" class="kpwa-error">{{_local.errors?.theme_color_dark?.[0]}}</span>
             </div>
           </div>
           <div data-ref="field_background_color" class="kpwa-field">

@@ -285,8 +285,16 @@ HTML;
     public function offlineCss(PwaConfigService $service): Response
     {
         $s = $service->settings();
-        $themeColor = preg_match('/^#[0-9a-fA-F]{6}$/', $s['theme_color']) === 1 ? $s['theme_color'] : '#111827';
+        $themeColor = preg_match('/^#[0-9a-fA-F]{6}$/', $s['theme_color']) === 1 ? $s['theme_color'] : '#ffffff';
+        $themeColorDark = preg_match('/^#[0-9a-fA-F]{6}$/', $s['theme_color_dark']) === 1 ? $s['theme_color_dark'] : '#1e2939';
         $backgroundColor = preg_match('/^#[0-9a-fA-F]{6}$/', $s['background_color']) === 1 ? $s['background_color'] : '#ffffff';
+
+        // 라이트 테마 색상이 너무 밝으면(#ffffff 등) 오프라인 버튼은 다크 테마 색상으로 대비를 확보
+        $r = hexdec(substr($themeColor, 1, 2));
+        $g = hexdec(substr($themeColor, 3, 2));
+        $b = hexdec(substr($themeColor, 5, 2));
+        $luminance = (0.299 * $r + 0.587 * $g + 0.114 * $b) / 255;
+        $lightButtonBg = $luminance > 0.72 ? $themeColorDark : $themeColor;
 
         $css = <<<CSS
 * {
@@ -342,7 +350,7 @@ body {
     display: inline-block;
     padding: 0.625rem 1.25rem;
     border-radius: 0.5rem;
-    background-color: {$themeColor};
+    background-color: {$lightButtonBg};
     color: #ffffff;
     font-size: 0.9375rem;
     font-weight: 600;
@@ -367,6 +375,11 @@ body {
 
     .kpwa-offline__message {
         color: #cbd5e1;
+    }
+
+    .kpwa-offline__button {
+        background-color: #f8fafc;
+        color: {$themeColorDark};
     }
 }
 CSS;

@@ -73,8 +73,12 @@
                 }
             },
             "theme_color": {
-                "label": "Theme Color",
-                "hint": "Browser toolbar / status bar color (#RRGGBB)."
+                "label": "Light Mode Theme Color",
+                "hint": "Browser toolbar / status bar color in light mode (#RRGGBB). e.g. #ffffff"
+            },
+            "theme_color_dark": {
+                "label": "Dark Mode Theme Color",
+                "hint": "Browser toolbar / status bar color in dark mode (#RRGGBB). e.g. #1e2939"
             },
             "background_color": {
                 "label": "Background Color",

@@ -60,7 +60,8 @@ class PwaConfigService
             $orientation = 'any';
         }
 
-        $themeColor = $this->normalizeHexColor((string) ($settings['theme_color'] ?? '#111827'), '#111827');
+        $themeColor = $this->normalizeHexColor((string) ($settings['theme_color'] ?? '#ffffff'), '#ffffff');
+        $themeColorDark = $this->normalizeHexColor((string) ($settings['theme_color_dark'] ?? '#1e2939'), '#1e2939');
         $backgroundColor = $this->normalizeHexColor((string) ($settings['background_color'] ?? '#ffffff'), '#ffffff');
 
         $cacheVersion = trim((string) ($settings['cache_version'] ?? 'v1'));
@@ -88,6 +89,7 @@ class PwaConfigService
             'display' => $display,
             'orientation' => $orientation,
             'theme_color' => $themeColor,
+            'theme_color_dark' => $themeColorDark,
             'background_color' => $backgroundColor,
             'icon_192_url' => $this->resolveIconUrl((string) ($settings['icon_192_url'] ?? ''), '192'),
             'icon_512_url' => $this->resolveIconUrl((string) ($settings['icon_512_url'] ?? ''), '512'),

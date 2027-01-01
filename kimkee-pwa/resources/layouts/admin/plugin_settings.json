@@ -834,7 +834,7 @@
                                                                     "type": "text",
                                                                     "id": "kpwa_theme_color",
                                                                     "name": "theme_color",
-                                                                    "placeholder": "#111827",
+                                                                    "placeholder": "#ffffff",
                                                                     "className": "kpwa-input",
                                                                     "disabled": "{{_computed.isPluginReadOnly}}"
                                                                 }
@@ -847,6 +847,71 @@
                                                                     "className": "kpwa-error"
                                                                 },
                                                                 "text": "{{_local.errors?.theme_color?.[0]}}"
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "id": "field_theme_color_dark",
+                                                "type": "basic",
+                                                "name": "Div",
+                                                "responsive": {
+                                                    "1024-": {
+                                                        "classMerge": "kpwa-field--wide"
+                                                    }
+                                                },
+                                                "props": {
+                                                    "className": "kpwa-field"
+                                                },
+                                                "children": [
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Label",
+                                                                "props": {
+                                                                    "className": "kpwa-label",
+                                                                    "htmlFor": "kpwa_theme_color_dark"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.theme_color_dark.label"
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "P",
+                                                                "props": {
+                                                                    "className": "kpwa-hint"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.theme_color_dark.hint"
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Input",
+                                                                "props": {
+                                                                    "type": "text",
+                                                                    "id": "kpwa_theme_color_dark",
+                                                                    "name": "theme_color_dark",
+                                                                    "placeholder": "#1e2939",
+                                                                    "className": "kpwa-input",
+                                                                    "disabled": "{{_computed.isPluginReadOnly}}"
+                                                                }
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Span",
+                                                                "if": "{{_local.errors?.theme_color_dark}}",
+                                                                "props": {
+                                                                    "className": "kpwa-error"
+                                                                },
+                                                                "text": "{{_local.errors?.theme_color_dark?.[0]}}"
                                                             }
                                                         ]
                                                     }

@@ -85,6 +85,7 @@ class SettingsValidationRulesListener implements HookListenerInterface
         };
 
         $list['theme_color'][] = $hexRule;
+        $list['theme_color_dark'][] = $hexRule;
         $list['background_color'][] = $hexRule;
         $list['start_url'][] = $sameOriginPathRule;
         $list['icon_192_url'][] = $iconUrlRule;

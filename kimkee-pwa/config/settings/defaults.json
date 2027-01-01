@@ -1,6 +1,6 @@
 {
     "_meta": {
-        "version": "1.0.0",
+        "version": "1.0.2",
         "description": "PWA 앱 설정 플러그인 환경설정"
     },
     "defaults": {
@@ -12,7 +12,8 @@
         "start_url": "/",
         "display": "standalone",
         "orientation": "any",
-        "theme_color": "#111827",
+        "theme_color": "#ffffff",
+        "theme_color_dark": "#1e2939",
         "background_color": "#ffffff",
         "icon_192_url": "",
         "icon_512_url": "",
@@ -25,6 +26,8 @@
     "frontend_schema": {
         "enabled": { "expose": true },
         "sw_enabled": { "expose": true },
-        "cache_version": { "expose": true }
+        "cache_version": { "expose": true },
+        "theme_color": { "expose": true },
+        "theme_color_dark": { "expose": true }
     }
 }

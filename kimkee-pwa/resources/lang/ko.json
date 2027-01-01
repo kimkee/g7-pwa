@@ -73,8 +73,12 @@
                 }
             },
             "theme_color": {
-                "label": "테마 색상",
-                "hint": "모바일 상단 바 색상 (#RRGGBB)."
+                "label": "라이트 모드 테마 색상",
+                "hint": "라이트 모드일 때 모바일 상단 바 색상 (#RRGGBB). 예: #ffffff"
+            },
+            "theme_color_dark": {
+                "label": "다크 모드 테마 색상",
+                "hint": "다크 모드일 때 모바일 상단 바 색상 (#RRGGBB). 예: #1e2939"
             },
             "background_color": {
                 "label": "시작 화면 배경색",
