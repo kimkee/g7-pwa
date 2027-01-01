@@ -1,11 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="PWA">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="kpwa-bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#111827"/>
-      <stop offset="100%" stop-color="#1d4ed8"/>
+    
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e2736" />
+      <stop offset="55%" stop-color="#131924" />
+      <stop offset="100%" stop-color="#040507" />
     </linearGradient>
   </defs>
-  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#kpwa-bg)"/>
-  <text x="64" y="76" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="38" font-weight="800" fill="#ffffff" letter-spacing="1">G7</text>
-  <rect x="34" y="88" width="60" height="10" rx="5" fill="#93c5fd" opacity="0.9"/>
+
+  
+  <path d="M 0 184 C 0 42, 42 0, 184 0 L 328 0 C 470 0, 512 42, 512 184 L 512 328 C 512 470, 470 512, 328 512 L 184 512 C 42 512, 0 470, 0 328 Z" fill="url(#bg-grad)" />
+
+  
+  <path fill="#e3e4e6" d="
+      M 196 118
+      C 138 118, 101 163, 101 226
+      C 101 290, 138 334, 195 334
+      C 221 334, 244 323, 255 303
+      L 262 328
+      L 287 328
+      L 287 250
+      L 371 250
+      C 332 288, 304 340, 297 396
+      L 362 396
+      C 368 338, 392 284, 421 244
+      L 421 211
+      L 194 211
+      L 194 250
+      L 246 250
+      C 242 280, 224 296, 198 296
+      C 166 296, 148 270, 148 226
+      C 148 182, 166 156, 199 156
+      C 223 156, 236 168, 240 190
+      L 286 184
+      C 278 140, 244 118, 196 118
+      Z
+    " />
 </svg>
