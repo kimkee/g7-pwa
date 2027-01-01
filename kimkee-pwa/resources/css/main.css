@@ -1,0 +1,323 @@
+/*
+ * PWA 앱 설정 플러그인 스타일 — 순수 CSS (네임스페이스: kpwa)
+ * 다크 모드는 템플릿 클래스가 아닌 코어 중립 표식 data-g7-color-scheme 만 사용합니다.
+ */
+
+@layer g7-extension {
+    .kpwa-settings {
+        background-color: oklch(98.5% 0.002 247.839);
+    }
+
+    .kpwa-settings:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])) {
+        background-color: oklch(21% 0.034 264.665);
+    }
+
+    .kpwa-alert {
+        border: 1px solid oklch(94.5% 0.129 101.54);
+        border-radius: 0.375rem;
+        background-color: oklch(98.7% 0.026 102.212);
+        color: oklch(42.1% 0.095 57.708);
+        font-size: 0.875rem;
+        line-height: 1.4;
+    }
+
+    .kpwa-alert:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])) {
+        border-color: oklch(47.6% 0.114 61.907);
+        background-color: color-mix(in oklab, oklch(42.1% 0.095 57.708) 20%, transparent);
+        color: oklch(97.3% 0.071 103.193);
+    }
+
+    .kpwa-alert--info {
+        border-color: oklch(88.2% 0.059 254.128);
+        background-color: oklch(97% 0.014 254.604);
+        color: oklch(42.4% 0.199 265.638);
+    }
+
+    .kpwa-alert--info:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])) {
+        border-color: oklch(37.9% 0.146 265.522);
+        background-color: color-mix(in oklab, oklch(37.9% 0.146 265.522) 25%, transparent);
+        color: oklch(88.2% 0.059 254.128);
+    }
+
+    .kpwa-alert--danger {
+        border-color: oklch(88.5% 0.062 18.334);
+        background-color: oklch(97.1% 0.013 17.38);
+        color: oklch(44.4% 0.177 26.899);
+    }
+
+    .kpwa-alert--danger:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])) {
+        border-color: oklch(44.4% 0.177 26.899);
+        background-color: color-mix(in oklab, oklch(44.4% 0.177 26.899) 20%, transparent);
+        color: oklch(88.5% 0.062 18.334);
+    }
+
+    .kpwa-alert__icon {
+        font-size: 1.125rem;
+    }
+
+    .kpwa-alert__text {
+        font-size: 0.8125rem;
+        line-height: 1.45;
+    }
+
+    .kpwa-card {
+        border: 1px solid oklch(92.8% 0.006 264.531);
+        border-radius: 0.5rem;
+        background-color: #fff;
+        box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.08), 0 1px 2px -1px rgb(0 0 0 / 0.08);
+    }
+
+    .kpwa-card:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])) {
+        border-color: oklch(37.3% 0.034 259.733);
+        background-color: oklch(27.8% 0.033 256.848);
+    }
+
+    .kpwa-section-title {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: oklch(21% 0.034 264.665);
+        border-bottom: 1px solid oklch(92.8% 0.006 264.531);
+    }
+
+    .kpwa-section-title:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])) {
+        color: #fff;
+        border-bottom-color: oklch(37.3% 0.034 259.733);
+    }
+
+    .kpwa-label {
+        font-size: 0.875rem;
+        line-height: 1.35;
+        font-weight: 500;
+        color: oklch(21% 0.034 264.665);
+    }
+
+    .kpwa-label:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])) {
+        color: #fff;
+    }
+
+    .kpwa-hint {
+        font-size: 0.75rem;
+        line-height: 1.45;
+        color: oklch(44.6% 0.03 256.802);
+    }
+
+    .kpwa-hint:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])) {
+        color: oklch(80% 0.015 258.338);
+    }
+
+    .kpwa-error {
+        font-size: 0.75rem;
+        line-height: 1.4;
+        color: oklch(50.5% 0.213 27.518);
+    }
+
+    .kpwa-error:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])) {
+        color: oklch(75% 0.16 25);
+    }
+
+    .kpwa-input {
+        border: 1px solid oklch(87.2% 0.01 258.338);
+        border-radius: 0.375rem;
+        background-color: #fff;
+        color: oklch(21% 0.034 264.665);
+        font-size: 0.875rem;
+        line-height: 1.4;
+    }
+
+    .kpwa-input:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])) {
+        border-color: oklch(44.6% 0.03 256.802);
+        background-color: oklch(21% 0.034 264.665);
+        color: #fff;
+    }
+
+    .kpwa-checkbox {
+        border-radius: 0.25rem;
+        color: oklch(54.6% 0.245 262.881);
+    }
+
+    .kpwa-code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.8125rem;
+        color: oklch(37.3% 0.034 259.733);
+        background-color: oklch(96.7% 0.003 264.542);
+        border-radius: 0.25rem;
+    }
+
+    .kpwa-code:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])) {
+        color: oklch(87.2% 0.01 258.338);
+        background-color: oklch(21% 0.034 264.665);
+    }
+
+    .kpwa-footer {
+        border: 1px solid oklch(92.8% 0.006 264.531);
+        border-radius: 0.5rem;
+        background-color: oklch(98.5% 0.002 247.839);
+    }
+
+    .kpwa-footer:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])) {
+        border-color: oklch(37.3% 0.034 259.733);
+        background-color: oklch(27.8% 0.033 256.848);
+    }
+
+    .kpwa-button {
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        font-weight: 500;
+        cursor: pointer;
+        text-decoration: none;
+        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .kpwa-button:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+    }
+
+    .kpwa-button--secondary {
+        border: 1px solid oklch(87.2% 0.01 258.338);
+        background-color: #fff;
+        color: oklch(37.3% 0.034 259.733);
+    }
+
+    .kpwa-button--secondary:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])) {
+        border-color: oklch(44.6% 0.03 256.802);
+        background-color: oklch(27.8% 0.033 256.848);
+        color: oklch(87.2% 0.01 258.338);
+    }
+
+    .kpwa-button--primary {
+        background-color: oklch(21% 0.034 264.665);
+        color: #fff;
+    }
+
+    .kpwa-button--primary:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])) {
+        background-color: #fff;
+        color: oklch(21% 0.034 264.665);
+    }
+}
+
+.kpwa-settings {
+    min-height: 100vh;
+    padding: 1rem;
+}
+
+.kpwa-settings--md {
+    padding: 1.5rem;
+}
+
+.kpwa-settings--lg {
+    padding: 2rem;
+}
+
+.kpwa-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+    padding: 0.875rem 1rem;
+}
+
+.kpwa-alert__icon {
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+}
+
+.kpwa-error-list {
+    margin: 0.5rem 0 0;
+    padding-left: 1.25rem;
+}
+
+.kpwa-card {
+    margin-top: 1.25rem;
+}
+
+.kpwa-card__body {
+    padding: 1.5rem;
+}
+
+:where(.kpwa-card__body > :not(:last-child)) {
+    margin-bottom: 1.25rem;
+}
+
+.kpwa-section-title {
+    margin: 0 0 1rem;
+    padding-bottom: 0.5rem;
+}
+
+.kpwa-check-field {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.kpwa-checkbox {
+    margin-top: 0.1875rem;
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+}
+
+.kpwa-field {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+}
+
+.kpwa-field--wide {
+    grid-template-columns: minmax(12rem, 16rem) 1fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.kpwa-label {
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.kpwa-hint {
+    margin: 0.125rem 0 0;
+}
+
+.kpwa-error {
+    display: block;
+    margin-top: 0.375rem;
+}
+
+.kpwa-input {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+}
+
+.kpwa-endpoint-list {
+    margin: 0.5rem 0 0;
+    padding-left: 1.25rem;
+}
+
+.kpwa-endpoint-item {
+    margin-bottom: 0.375rem;
+}
+
+.kpwa-code {
+    padding: 0.125rem 0.375rem;
+}
+
+.kpwa-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    padding: 0.75rem 1rem;
+}
+
+.kpwa-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.5rem 1rem;
+}

@@ -1,0 +1,30 @@
+{
+    "_meta": {
+        "version": "1.0.0",
+        "description": "PWA 앱 설정 플러그인 환경설정"
+    },
+    "defaults": {
+        "enabled": true,
+        "sw_enabled": true,
+        "app_name": "",
+        "short_name": "",
+        "description": "",
+        "start_url": "/",
+        "display": "standalone",
+        "orientation": "any",
+        "theme_color": "#111827",
+        "background_color": "#ffffff",
+        "icon_192_url": "",
+        "icon_512_url": "",
+        "icon_maskable_url": "",
+        "apple_touch_icon_url": "",
+        "cache_version": "v1",
+        "offline_title": "오프라인 상태입니다",
+        "offline_message": "인터넷 연결을 확인한 뒤 다시 시도해 주세요."
+    },
+    "frontend_schema": {
+        "enabled": { "expose": true },
+        "sw_enabled": { "expose": true },
+        "cache_version": { "expose": true }
+    }
+}

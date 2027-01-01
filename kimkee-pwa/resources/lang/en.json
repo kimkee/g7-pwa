@@ -1,0 +1,117 @@
+{
+    "editor": {
+        "data_source": {
+            "settings": "PWA Settings"
+        }
+    },
+    "name": "PWA App Settings",
+    "description": "Configures a Gnuboard7 site as an installable Progressive Web App (PWA).",
+    "plugin_read_only": "You do not have permission to change this plugin's settings, so they are shown read-only.",
+    "settings": {
+        "title": "PWA App Settings",
+        "description": "Configure manifest, icons, colors, and safe service worker behavior. (No push notifications)",
+        "notice": "This plugin serves the manifest and service worker from plugin routes without modifying public/. HTML documents, APIs, and admin routes are never cached to preserve CSRF/session integrity.",
+        "sections": {
+            "general": "General",
+            "app_info": "App Information",
+            "appearance": "Display & Colors",
+            "icons": "Icons",
+            "offline": "Service Worker & Offline Page",
+            "endpoints": "Endpoints"
+        },
+        "endpoints": {
+            "manifest": "Manifest: /plugins/kimkee-pwa/manifest.webmanifest",
+            "sw": "Service Worker: /plugins/kimkee-pwa/sw.js",
+            "offline": "Offline Page: /plugins/kimkee-pwa/offline",
+            "icons": "Default Icons: /plugins/kimkee-pwa/icons/192.png · 512.png · maskable-512.png · 180.png"
+        },
+        "fields": {
+            "enabled": {
+                "label": "Enable PWA",
+                "hint": "When disabled, stops outputting manifest/meta tags and unregisters any active service worker."
+            },
+            "sw_enabled": {
+                "label": "Enable Service Worker",
+                "hint": "Enables static asset caching and the offline fallback page (excludes HTML, API, and admin)."
+            },
+            "app_name": {
+                "label": "App Name",
+                "hint": "Displayed on install prompts and splash screens. Defaults to APP_NAME when blank.",
+                "placeholder": "e.g. My Gnuboard7"
+            },
+            "short_name": {
+                "label": "Short Name",
+                "hint": "Displayed under the home screen icon. Defaults to App Name when blank.",
+                "placeholder": "e.g. G7"
+            },
+            "description": {
+                "label": "Description",
+                "hint": "Written to the manifest description field.",
+                "placeholder": "e.g. Fast mobile-ready community"
+            },
+            "start_url": {
+                "label": "Start URL",
+                "hint": "Path opened when launching the app. Must be a same-origin path starting with /."
+            },
+            "display": {
+                "label": "Display Mode",
+                "hint": "standalone is recommended to hide browser chrome.",
+                "options": {
+                    "standalone": "standalone (Recommended)",
+                    "fullscreen": "fullscreen",
+                    "minimal-ui": "minimal-ui",
+                    "browser": "browser"
+                }
+            },
+            "orientation": {
+                "label": "Orientation",
+                "hint": "Preferred screen orientation for the installed app.",
+                "options": {
+                    "any": "any (Auto)",
+                    "portrait": "portrait",
+                    "landscape": "landscape"
+                }
+            },
+            "theme_color": {
+                "label": "Theme Color",
+                "hint": "Browser toolbar / status bar color (#RRGGBB)."
+            },
+            "background_color": {
+                "label": "Background Color",
+                "hint": "Splash screen background color (#RRGGBB)."
+            },
+            "icon_192_url": {
+                "label": "192x192 Icon URL",
+                "hint": "Leave blank to use the built-in default PNG icon.",
+                "placeholder": "/assets/pwa/icon-192.png or https://..."
+            },
+            "icon_512_url": {
+                "label": "512x512 Icon URL",
+                "hint": "Leave blank to use the built-in default PNG icon.",
+                "placeholder": "/assets/pwa/icon-512.png or https://..."
+            },
+            "icon_maskable_url": {
+                "label": "512x512 Maskable Icon URL",
+                "hint": "Used for Android adaptive icons. Leave blank to use the built-in maskable icon.",
+                "placeholder": "/assets/pwa/icon-maskable-512.png or https://..."
+            },
+            "apple_touch_icon_url": {
+                "label": "iOS Apple Touch Icon URL (180x180)",
+                "hint": "Leave blank to use the built-in 180x180 PNG icon.",
+                "placeholder": "/assets/pwa/icon-180.png or https://..."
+            },
+            "cache_version": {
+                "label": "Cache Version",
+                "hint": "Bump this value (e.g. v1 → v2) to refresh static caches and the service worker."
+            },
+            "offline_title": {
+                "label": "Offline Page Title",
+                "hint": "Heading shown when navigating while offline."
+            },
+            "offline_message": {
+                "label": "Offline Page Message",
+                "hint": "Description shown on the offline fallback page."
+            }
+        }
+    }
+}

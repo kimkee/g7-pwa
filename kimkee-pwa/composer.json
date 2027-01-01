@@ -1,0 +1,14 @@
+{
+    "name": "plugins/kimkee-pwa",
+    "description": "Configures a Gnuboard7 site as an installable Progressive Web App (PWA) with manifest, icons, and a safe service worker.",
+    "type": "library",
+    "version": "1.0.1",
+    "autoload": {
+        "psr-4": {
+            "Plugins\\Kimkee\\Pwa\\": ["src/", "./"]
+        }
+    },
+    "require": {
+        "php": "^8.2"
+    }
+}

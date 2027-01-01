@@ -1,0 +1,1673 @@
+{
+    "comment": "PWA 앱 설정 플러그인 환경설정 화면",
+    "version": "1.0.0",
+    "layout_name": "plugin_settings",
+    "extends": "_admin_base",
+    "meta": {
+        "leave_guard": "{{_local.hasChanges === true}}",
+        "title": "$t:kimkee-pwa.settings.title",
+        "description": "$t:kimkee-pwa.settings.description"
+    },
+    "data_sources": [
+        {
+            "id": "settings",
+            "label_key": "$t:kimkee-pwa.editor.data_source.settings",
+            "type": "api",
+            "endpoint": "/api/admin/plugins/{{route.identifier}}/settings",
+            "method": "GET",
+            "auto_fetch": true,
+            "auth_required": true,
+            "initLocal": "form",
+            "refetchOnMount": true,
+            "errorHandling": {
+                "default": {
+                    "handler": "conditions",
+                    "conditions": [
+                        {
+                            "if": "{{error.refetch}}",
+                            "then": {
+                                "handler": "toast",
+                                "params": {
+                                    "type": "error",
+                                    "message": "$t:core.errors.refresh_failed"
+                                }
+                            }
+                        },
+                        {
+                            "then": {
+                                "handler": "showErrorPage",
+                                "params": {
+                                    "errorCode": "{{error.status}}",
+                                    "target": "content"
+                                }
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    ],
+    "computed": {
+        "isPluginReadOnly": "{{settings?.data?.abilities?.can_update !== true}}"
+    },
+    "permissions": [
+        "core.plugins.read"
+    ],
+    "slots": {
+        "content": [
+            {
+                "id": "plugin_settings_content",
+                "type": "basic",
+                "name": "Div",
+                "dataKey": "form",
+                "trackChanges": true,
+                "responsive": {
+                    "640-1023": {
+                        "classMerge": "kpwa-settings--md"
+                    },
+                    "1024-": {
+                        "classMerge": "kpwa-settings--lg"
+                    }
+                },
+                "props": {
+                    "className": "kpwa-settings"
+                },
+                "children": [
+                    {
+                        "id": "page_header",
+                        "type": "composite",
+                        "name": "PageHeader",
+                        "props": {
+                            "title": "$t:kimkee-pwa.settings.title",
+                            "description": "$t:kimkee-pwa.settings.description",
+                            "backPath": "/admin/plugins",
+                            "backLabel": "$t:admin.plugins.back_to_list"
+                        }
+                    },
+                    {
+                        "id": "plugin_read_only_banner",
+                        "type": "basic",
+                        "name": "Div",
+                        "if": "{{_computed.isPluginReadOnly && !!settings?.data}}",
+                        "props": {
+                            "role": "status",
+                            "className": "kpwa-alert"
+                        },
+                        "children": [
+                            {
+                                "type": "basic",
+                                "name": "Icon",
+                                "props": {
+                                    "name": "lock",
+                                    "className": "kpwa-alert__icon"
+                                }
+                            },
+                            {
+                                "type": "basic",
+                                "name": "Span",
+                                "props": {
+                                    "className": "kpwa-alert__text"
+                                },
+                                "text": "$t:kimkee-pwa.plugin_read_only"
+                            }
+                        ]
+                    },
+                    {
+                        "id": "notice_banner",
+                        "type": "basic",
+                        "name": "Div",
+                        "props": {
+                            "className": "kpwa-alert kpwa-alert--info"
+                        },
+                        "children": [
+                            {
+                                "type": "basic",
+                                "name": "Icon",
+                                "props": {
+                                    "name": "circle-info",
+                                    "className": "kpwa-alert__icon"
+                                }
+                            },
+                            {
+                                "type": "basic",
+                                "name": "P",
+                                "props": {
+                                    "className": "kpwa-alert__text"
+                                },
+                                "text": "$t:kimkee-pwa.settings.notice"
+                            }
+                        ]
+                    },
+                    {
+                        "id": "validation_error",
+                        "type": "basic",
+                        "name": "Div",
+                        "if": "{{_local.errors}}",
+                        "props": {
+                            "role": "alert",
+                            "className": "kpwa-alert kpwa-alert--danger"
+                        },
+                        "children": [
+                            {
+                                "type": "basic",
+                                "name": "Icon",
+                                "props": {
+                                    "name": "triangle-exclamation",
+                                    "className": "kpwa-alert__icon"
+                                }
+                            },
+                            {
+                                "type": "basic",
+                                "name": "Div",
+                                "children": [
+                                    {
+                                        "type": "basic",
+                                        "name": "H3",
+                                        "props": {
+                                            "className": "kpwa-label"
+                                        },
+                                        "text": "$t:admin.plugins.settings.validation_error"
+                                    },
+                                    {
+                                        "type": "basic",
+                                        "name": "Ul",
+                                        "if": "{{typeof _local.errors === 'object' && Object.keys(_local.errors).length > 0}}",
+                                        "iteration": {
+                                            "source": "Object.entries(_local.errors ?? {}).flatMap(([field, messages]) => Array.isArray(messages) ? messages : [messages])",
+                                            "item_var": "message"
+                                        },
+                                        "props": {
+                                            "className": "kpwa-error-list"
+                                        },
+                                        "children": [
+                                            {
+                                                "type": "basic",
+                                                "name": "Li",
+                                                "props": {
+                                                    "className": "kpwa-alert__text"
+                                                },
+                                                "text": "{{message}}"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "id": "settings_form",
+                        "type": "basic",
+                        "name": "Div",
+                        "props": {
+                            "inert": "{{_local.isSaving === true}}"
+                        },
+                        "children": [
+                            {
+                                "id": "section_general",
+                                "type": "basic",
+                                "name": "Div",
+                                "props": {
+                                    "className": "kpwa-card"
+                                },
+                                "children": [
+                                    {
+                                        "type": "basic",
+                                        "name": "Div",
+                                        "props": {
+                                            "className": "kpwa-card__body"
+                                        },
+                                        "children": [
+                                            {
+                                                "type": "basic",
+                                                "name": "H3",
+                                                "props": {
+                                                    "className": "kpwa-section-title"
+                                                },
+                                                "text": "$t:kimkee-pwa.settings.sections.general"
+                                            },
+                                            {
+                                                "id": "field_enabled",
+                                                "type": "basic",
+                                                "name": "Div",
+                                                "props": {
+                                                    "className": "kpwa-check-field"
+                                                },
+                                                "children": [
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Input",
+                                                        "props": {
+                                                            "type": "checkbox",
+                                                            "id": "kpwa_enabled",
+                                                            "name": "enabled",
+                                                            "className": "kpwa-checkbox",
+                                                            "disabled": "{{_computed.isPluginReadOnly}}"
+                                                        }
+                                                    },
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Label",
+                                                                "props": {
+                                                                    "className": "kpwa-label",
+                                                                    "htmlFor": "kpwa_enabled"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.enabled.label"
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "P",
+                                                                "props": {
+                                                                    "className": "kpwa-hint"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.enabled.hint"
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "id": "field_sw_enabled",
+                                                "type": "basic",
+                                                "name": "Div",
+                                                "props": {
+                                                    "className": "kpwa-check-field"
+                                                },
+                                                "children": [
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Input",
+                                                        "props": {
+                                                            "type": "checkbox",
+                                                            "id": "kpwa_sw_enabled",
+                                                            "name": "sw_enabled",
+                                                            "className": "kpwa-checkbox",
+                                                            "disabled": "{{_computed.isPluginReadOnly}}"
+                                                        }
+                                                    },
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Label",
+                                                                "props": {
+                                                                    "className": "kpwa-label",
+                                                                    "htmlFor": "kpwa_sw_enabled"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.sw_enabled.label"
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "P",
+                                                                "props": {
+                                                                    "className": "kpwa-hint"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.sw_enabled.hint"
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "id": "section_app_info",
+                                "type": "basic",
+                                "name": "Div",
+                                "props": {
+                                    "className": "kpwa-card"
+                                },
+                                "children": [
+                                    {
+                                        "type": "basic",
+                                        "name": "Div",
+                                        "props": {
+                                            "className": "kpwa-card__body"
+                                        },
+                                        "children": [
+                                            {
+                                                "type": "basic",
+                                                "name": "H3",
+                                                "props": {
+                                                    "className": "kpwa-section-title"
+                                                },
+                                                "text": "$t:kimkee-pwa.settings.sections.app_info"
+                                            },
+                                            {
+                                                "id": "field_app_name",
+                                                "type": "basic",
+                                                "name": "Div",
+                                                "responsive": {
+                                                    "1024-": {
+                                                        "classMerge": "kpwa-field--wide"
+                                                    }
+                                                },
+                                                "props": {
+                                                    "className": "kpwa-field"
+                                                },
+                                                "children": [
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Label",
+                                                                "props": {
+                                                                    "className": "kpwa-label",
+                                                                    "htmlFor": "kpwa_app_name"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.app_name.label"
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "P",
+                                                                "props": {
+                                                                    "className": "kpwa-hint"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.app_name.hint"
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Input",
+                                                                "props": {
+                                                                    "type": "text",
+                                                                    "id": "kpwa_app_name",
+                                                                    "name": "app_name",
+                                                                    "placeholder": "$t:kimkee-pwa.settings.fields.app_name.placeholder",
+                                                                    "className": "kpwa-input",
+                                                                    "disabled": "{{_computed.isPluginReadOnly}}"
+                                                                }
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Span",
+                                                                "if": "{{_local.errors?.app_name}}",
+                                                                "props": {
+                                                                    "className": "kpwa-error"
+                                                                },
+                                                                "text": "{{_local.errors?.app_name?.[0]}}"
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "id": "field_short_name",
+                                                "type": "basic",
+                                                "name": "Div",
+                                                "responsive": {
+                                                    "1024-": {
+                                                        "classMerge": "kpwa-field--wide"
+                                                    }
+                                                },
+                                                "props": {
+                                                    "className": "kpwa-field"
+                                                },
+                                                "children": [
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Label",
+                                                                "props": {
+                                                                    "className": "kpwa-label",
+                                                                    "htmlFor": "kpwa_short_name"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.short_name.label"
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "P",
+                                                                "props": {
+                                                                    "className": "kpwa-hint"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.short_name.hint"
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Input",
+                                                                "props": {
+                                                                    "type": "text",
+                                                                    "id": "kpwa_short_name",
+                                                                    "name": "short_name",
+                                                                    "placeholder": "$t:kimkee-pwa.settings.fields.short_name.placeholder",
+                                                                    "className": "kpwa-input",
+                                                                    "disabled": "{{_computed.isPluginReadOnly}}"
+                                                                }
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Span",
+                                                                "if": "{{_local.errors?.short_name}}",
+                                                                "props": {
+                                                                    "className": "kpwa-error"
+                                                                },
+                                                                "text": "{{_local.errors?.short_name?.[0]}}"
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "id": "field_description",
+                                                "type": "basic",
+                                                "name": "Div",
+                                                "responsive": {
+                                                    "1024-": {
+                                                        "classMerge": "kpwa-field--wide"
+                                                    }
+                                                },
+                                                "props": {
+                                                    "className": "kpwa-field"
+                                                },
+                                                "children": [
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Label",
+                                                                "props": {
+                                                                    "className": "kpwa-label",
+                                                                    "htmlFor": "kpwa_description"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.description.label"
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "P",
+                                                                "props": {
+                                                                    "className": "kpwa-hint"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.description.hint"
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Input",
+                                                                "props": {
+                                                                    "type": "text",
+                                                                    "id": "kpwa_description",
+                                                                    "name": "description",
+                                                                    "placeholder": "$t:kimkee-pwa.settings.fields.description.placeholder",
+                                                                    "className": "kpwa-input",
+                                                                    "disabled": "{{_computed.isPluginReadOnly}}"
+                                                                }
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Span",
+                                                                "if": "{{_local.errors?.description}}",
+                                                                "props": {
+                                                                    "className": "kpwa-error"
+                                                                },
+                                                                "text": "{{_local.errors?.description?.[0]}}"
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "id": "field_start_url",
+                                                "type": "basic",
+                                                "name": "Div",
+                                                "responsive": {
+                                                    "1024-": {
+                                                        "classMerge": "kpwa-field--wide"
+                                                    }
+                                                },
+                                                "props": {
+                                                    "className": "kpwa-field"
+                                                },
+                                                "children": [
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Label",
+                                                                "props": {
+                                                                    "className": "kpwa-label",
+                                                                    "htmlFor": "kpwa_start_url"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.start_url.label"
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "P",
+                                                                "props": {
+                                                                    "className": "kpwa-hint"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.start_url.hint"
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Input",
+                                                                "props": {
+                                                                    "type": "text",
+                                                                    "id": "kpwa_start_url",
+                                                                    "name": "start_url",
+                                                                    "placeholder": "/",
+                                                                    "className": "kpwa-input",
+                                                                    "disabled": "{{_computed.isPluginReadOnly}}"
+                                                                }
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Span",
+                                                                "if": "{{_local.errors?.start_url}}",
+                                                                "props": {
+                                                                    "className": "kpwa-error"
+                                                                },
+                                                                "text": "{{_local.errors?.start_url?.[0]}}"
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "id": "section_appearance",
+                                "type": "basic",
+                                "name": "Div",
+                                "props": {
+                                    "className": "kpwa-card"
+                                },
+                                "children": [
+                                    {
+                                        "type": "basic",
+                                        "name": "Div",
+                                        "props": {
+                                            "className": "kpwa-card__body"
+                                        },
+                                        "children": [
+                                            {
+                                                "type": "basic",
+                                                "name": "H3",
+                                                "props": {
+                                                    "className": "kpwa-section-title"
+                                                },
+                                                "text": "$t:kimkee-pwa.settings.sections.appearance"
+                                            },
+                                            {
+                                                "id": "field_display",
+                                                "type": "basic",
+                                                "name": "Div",
+                                                "responsive": {
+                                                    "1024-": {
+                                                        "classMerge": "kpwa-field--wide"
+                                                    }
+                                                },
+                                                "props": {
+                                                    "className": "kpwa-field"
+                                                },
+                                                "children": [
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Label",
+                                                                "props": {
+                                                                    "className": "kpwa-label",
+                                                                    "htmlFor": "kpwa_display"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.display.label"
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "P",
+                                                                "props": {
+                                                                    "className": "kpwa-hint"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.display.hint"
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Select",
+                                                                "props": {
+                                                                    "id": "kpwa_display",
+                                                                    "name": "display",
+                                                                    "aria-label": "$t:kimkee-pwa.settings.fields.display.label",
+                                                                    "className": "kpwa-input",
+                                                                    "disabled": "{{_computed.isPluginReadOnly}}",
+                                                                    "options": [
+                                                                        {
+                                                                            "value": "standalone",
+                                                                            "label": "$t:kimkee-pwa.settings.fields.display.options.standalone"
+                                                                        },
+                                                                        {
+                                                                            "value": "fullscreen",
+                                                                            "label": "$t:kimkee-pwa.settings.fields.display.options.fullscreen"
+                                                                        },
+                                                                        {
+                                                                            "value": "minimal-ui",
+                                                                            "label": "$t:kimkee-pwa.settings.fields.display.options.minimal-ui"
+                                                                        },
+                                                                        {
+                                                                            "value": "browser",
+                                                                            "label": "$t:kimkee-pwa.settings.fields.display.options.browser"
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Span",
+                                                                "if": "{{_local.errors?.display}}",
+                                                                "props": {
+                                                                    "className": "kpwa-error"
+                                                                },
+                                                                "text": "{{_local.errors?.display?.[0]}}"
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "id": "field_orientation",
+                                                "type": "basic",
+                                                "name": "Div",
+                                                "responsive": {
+                                                    "1024-": {
+                                                        "classMerge": "kpwa-field--wide"
+                                                    }
+                                                },
+                                                "props": {
+                                                    "className": "kpwa-field"
+                                                },
+                                                "children": [
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Label",
+                                                                "props": {
+                                                                    "className": "kpwa-label",
+                                                                    "htmlFor": "kpwa_orientation"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.orientation.label"
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "P",
+                                                                "props": {
+                                                                    "className": "kpwa-hint"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.orientation.hint"
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Select",
+                                                                "props": {
+                                                                    "id": "kpwa_orientation",
+                                                                    "name": "orientation",
+                                                                    "aria-label": "$t:kimkee-pwa.settings.fields.orientation.label",
+                                                                    "className": "kpwa-input",
+                                                                    "disabled": "{{_computed.isPluginReadOnly}}",
+                                                                    "options": [
+                                                                        {
+                                                                            "value": "any",
+                                                                            "label": "$t:kimkee-pwa.settings.fields.orientation.options.any"
+                                                                        },
+                                                                        {
+                                                                            "value": "portrait",
+                                                                            "label": "$t:kimkee-pwa.settings.fields.orientation.options.portrait"
+                                                                        },
+                                                                        {
+                                                                            "value": "landscape",
+                                                                            "label": "$t:kimkee-pwa.settings.fields.orientation.options.landscape"
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Span",
+                                                                "if": "{{_local.errors?.orientation}}",
+                                                                "props": {
+                                                                    "className": "kpwa-error"
+                                                                },
+                                                                "text": "{{_local.errors?.orientation?.[0]}}"
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "id": "field_theme_color",
+                                                "type": "basic",
+                                                "name": "Div",
+                                                "responsive": {
+                                                    "1024-": {
+                                                        "classMerge": "kpwa-field--wide"
+                                                    }
+                                                },
+                                                "props": {
+                                                    "className": "kpwa-field"
+                                                },
+                                                "children": [
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Label",
+                                                                "props": {
+                                                                    "className": "kpwa-label",
+                                                                    "htmlFor": "kpwa_theme_color"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.theme_color.label"
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "P",
+                                                                "props": {
+                                                                    "className": "kpwa-hint"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.theme_color.hint"
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Input",
+                                                                "props": {
+                                                                    "type": "text",
+                                                                    "id": "kpwa_theme_color",
+                                                                    "name": "theme_color",
+                                                                    "placeholder": "#111827",
+                                                                    "className": "kpwa-input",
+                                                                    "disabled": "{{_computed.isPluginReadOnly}}"
+                                                                }
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Span",
+                                                                "if": "{{_local.errors?.theme_color}}",
+                                                                "props": {
+                                                                    "className": "kpwa-error"
+                                                                },
+                                                                "text": "{{_local.errors?.theme_color?.[0]}}"
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "id": "field_background_color",
+                                                "type": "basic",
+                                                "name": "Div",
+                                                "responsive": {
+                                                    "1024-": {
+                                                        "classMerge": "kpwa-field--wide"
+                                                    }
+                                                },
+                                                "props": {
+                                                    "className": "kpwa-field"
+                                                },
+                                                "children": [
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Label",
+                                                                "props": {
+                                                                    "className": "kpwa-label",
+                                                                    "htmlFor": "kpwa_background_color"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.background_color.label"
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "P",
+                                                                "props": {
+                                                                    "className": "kpwa-hint"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.background_color.hint"
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Input",
+                                                                "props": {
+                                                                    "type": "text",
+                                                                    "id": "kpwa_background_color",
+                                                                    "name": "background_color",
+                                                                    "placeholder": "#ffffff",
+                                                                    "className": "kpwa-input",
+                                                                    "disabled": "{{_computed.isPluginReadOnly}}"
+                                                                }
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Span",
+                                                                "if": "{{_local.errors?.background_color}}",
+                                                                "props": {
+                                                                    "className": "kpwa-error"
+                                                                },
+                                                                "text": "{{_local.errors?.background_color?.[0]}}"
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "id": "section_icons",
+                                "type": "basic",
+                                "name": "Div",
+                                "props": {
+                                    "className": "kpwa-card"
+                                },
+                                "children": [
+                                    {
+                                        "type": "basic",
+                                        "name": "Div",
+                                        "props": {
+                                            "className": "kpwa-card__body"
+                                        },
+                                        "children": [
+                                            {
+                                                "type": "basic",
+                                                "name": "H3",
+                                                "props": {
+                                                    "className": "kpwa-section-title"
+                                                },
+                                                "text": "$t:kimkee-pwa.settings.sections.icons"
+                                            },
+                                            {
+                                                "id": "field_icon_192_url",
+                                                "type": "basic",
+                                                "name": "Div",
+                                                "responsive": {
+                                                    "1024-": {
+                                                        "classMerge": "kpwa-field--wide"
+                                                    }
+                                                },
+                                                "props": {
+                                                    "className": "kpwa-field"
+                                                },
+                                                "children": [
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Label",
+                                                                "props": {
+                                                                    "className": "kpwa-label",
+                                                                    "htmlFor": "kpwa_icon_192_url"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.icon_192_url.label"
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "P",
+                                                                "props": {
+                                                                    "className": "kpwa-hint"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.icon_192_url.hint"
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Input",
+                                                                "props": {
+                                                                    "type": "text",
+                                                                    "id": "kpwa_icon_192_url",
+                                                                    "name": "icon_192_url",
+                                                                    "placeholder": "$t:kimkee-pwa.settings.fields.icon_192_url.placeholder",
+                                                                    "className": "kpwa-input",
+                                                                    "disabled": "{{_computed.isPluginReadOnly}}"
+                                                                }
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Span",
+                                                                "if": "{{_local.errors?.icon_192_url}}",
+                                                                "props": {
+                                                                    "className": "kpwa-error"
+                                                                },
+                                                                "text": "{{_local.errors?.icon_192_url?.[0]}}"
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "id": "field_icon_512_url",
+                                                "type": "basic",
+                                                "name": "Div",
+                                                "responsive": {
+                                                    "1024-": {
+                                                        "classMerge": "kpwa-field--wide"
+                                                    }
+                                                },
+                                                "props": {
+                                                    "className": "kpwa-field"
+                                                },
+                                                "children": [
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Label",
+                                                                "props": {
+                                                                    "className": "kpwa-label",
+                                                                    "htmlFor": "kpwa_icon_512_url"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.icon_512_url.label"
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "P",
+                                                                "props": {
+                                                                    "className": "kpwa-hint"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.icon_512_url.hint"
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Input",
+                                                                "props": {
+                                                                    "type": "text",
+                                                                    "id": "kpwa_icon_512_url",
+                                                                    "name": "icon_512_url",
+                                                                    "placeholder": "$t:kimkee-pwa.settings.fields.icon_512_url.placeholder",
+                                                                    "className": "kpwa-input",
+                                                                    "disabled": "{{_computed.isPluginReadOnly}}"
+                                                                }
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Span",
+                                                                "if": "{{_local.errors?.icon_512_url}}",
+                                                                "props": {
+                                                                    "className": "kpwa-error"
+                                                                },
+                                                                "text": "{{_local.errors?.icon_512_url?.[0]}}"
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "id": "field_icon_maskable_url",
+                                                "type": "basic",
+                                                "name": "Div",
+                                                "responsive": {
+                                                    "1024-": {
+                                                        "classMerge": "kpwa-field--wide"
+                                                    }
+                                                },
+                                                "props": {
+                                                    "className": "kpwa-field"
+                                                },
+                                                "children": [
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Label",
+                                                                "props": {
+                                                                    "className": "kpwa-label",
+                                                                    "htmlFor": "kpwa_icon_maskable_url"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.icon_maskable_url.label"
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "P",
+                                                                "props": {
+                                                                    "className": "kpwa-hint"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.icon_maskable_url.hint"
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Input",
+                                                                "props": {
+                                                                    "type": "text",
+                                                                    "id": "kpwa_icon_maskable_url",
+                                                                    "name": "icon_maskable_url",
+                                                                    "placeholder": "$t:kimkee-pwa.settings.fields.icon_maskable_url.placeholder",
+                                                                    "className": "kpwa-input",
+                                                                    "disabled": "{{_computed.isPluginReadOnly}}"
+                                                                }
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Span",
+                                                                "if": "{{_local.errors?.icon_maskable_url}}",
+                                                                "props": {
+                                                                    "className": "kpwa-error"
+                                                                },
+                                                                "text": "{{_local.errors?.icon_maskable_url?.[0]}}"
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "id": "field_apple_touch_icon_url",
+                                                "type": "basic",
+                                                "name": "Div",
+                                                "responsive": {
+                                                    "1024-": {
+                                                        "classMerge": "kpwa-field--wide"
+                                                    }
+                                                },
+                                                "props": {
+                                                    "className": "kpwa-field"
+                                                },
+                                                "children": [
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Label",
+                                                                "props": {
+                                                                    "className": "kpwa-label",
+                                                                    "htmlFor": "kpwa_apple_touch_icon_url"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.apple_touch_icon_url.label"
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "P",
+                                                                "props": {
+                                                                    "className": "kpwa-hint"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.apple_touch_icon_url.hint"
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Input",
+                                                                "props": {
+                                                                    "type": "text",
+                                                                    "id": "kpwa_apple_touch_icon_url",
+                                                                    "name": "apple_touch_icon_url",
+                                                                    "placeholder": "$t:kimkee-pwa.settings.fields.apple_touch_icon_url.placeholder",
+                                                                    "className": "kpwa-input",
+                                                                    "disabled": "{{_computed.isPluginReadOnly}}"
+                                                                }
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Span",
+                                                                "if": "{{_local.errors?.apple_touch_icon_url}}",
+                                                                "props": {
+                                                                    "className": "kpwa-error"
+                                                                },
+                                                                "text": "{{_local.errors?.apple_touch_icon_url?.[0]}}"
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "id": "section_offline",
+                                "type": "basic",
+                                "name": "Div",
+                                "props": {
+                                    "className": "kpwa-card"
+                                },
+                                "children": [
+                                    {
+                                        "type": "basic",
+                                        "name": "Div",
+                                        "props": {
+                                            "className": "kpwa-card__body"
+                                        },
+                                        "children": [
+                                            {
+                                                "type": "basic",
+                                                "name": "H3",
+                                                "props": {
+                                                    "className": "kpwa-section-title"
+                                                },
+                                                "text": "$t:kimkee-pwa.settings.sections.offline"
+                                            },
+                                            {
+                                                "id": "field_cache_version",
+                                                "type": "basic",
+                                                "name": "Div",
+                                                "responsive": {
+                                                    "1024-": {
+                                                        "classMerge": "kpwa-field--wide"
+                                                    }
+                                                },
+                                                "props": {
+                                                    "className": "kpwa-field"
+                                                },
+                                                "children": [
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Label",
+                                                                "props": {
+                                                                    "className": "kpwa-label",
+                                                                    "htmlFor": "kpwa_cache_version"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.cache_version.label"
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "P",
+                                                                "props": {
+                                                                    "className": "kpwa-hint"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.cache_version.hint"
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Input",
+                                                                "props": {
+                                                                    "type": "text",
+                                                                    "id": "kpwa_cache_version",
+                                                                    "name": "cache_version",
+                                                                    "placeholder": "v1",
+                                                                    "className": "kpwa-input",
+                                                                    "disabled": "{{_computed.isPluginReadOnly}}"
+                                                                }
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Span",
+                                                                "if": "{{_local.errors?.cache_version}}",
+                                                                "props": {
+                                                                    "className": "kpwa-error"
+                                                                },
+                                                                "text": "{{_local.errors?.cache_version?.[0]}}"
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "id": "field_offline_title",
+                                                "type": "basic",
+                                                "name": "Div",
+                                                "responsive": {
+                                                    "1024-": {
+                                                        "classMerge": "kpwa-field--wide"
+                                                    }
+                                                },
+                                                "props": {
+                                                    "className": "kpwa-field"
+                                                },
+                                                "children": [
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Label",
+                                                                "props": {
+                                                                    "className": "kpwa-label",
+                                                                    "htmlFor": "kpwa_offline_title"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.offline_title.label"
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "P",
+                                                                "props": {
+                                                                    "className": "kpwa-hint"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.offline_title.hint"
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Input",
+                                                                "props": {
+                                                                    "type": "text",
+                                                                    "id": "kpwa_offline_title",
+                                                                    "name": "offline_title",
+                                                                    "placeholder": "오프라인 상태입니다",
+                                                                    "className": "kpwa-input",
+                                                                    "disabled": "{{_computed.isPluginReadOnly}}"
+                                                                }
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Span",
+                                                                "if": "{{_local.errors?.offline_title}}",
+                                                                "props": {
+                                                                    "className": "kpwa-error"
+                                                                },
+                                                                "text": "{{_local.errors?.offline_title?.[0]}}"
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "id": "field_offline_message",
+                                                "type": "basic",
+                                                "name": "Div",
+                                                "responsive": {
+                                                    "1024-": {
+                                                        "classMerge": "kpwa-field--wide"
+                                                    }
+                                                },
+                                                "props": {
+                                                    "className": "kpwa-field"
+                                                },
+                                                "children": [
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Label",
+                                                                "props": {
+                                                                    "className": "kpwa-label",
+                                                                    "htmlFor": "kpwa_offline_message"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.offline_message.label"
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "P",
+                                                                "props": {
+                                                                    "className": "kpwa-hint"
+                                                                },
+                                                                "text": "$t:kimkee-pwa.settings.fields.offline_message.hint"
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Div",
+                                                        "children": [
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Input",
+                                                                "props": {
+                                                                    "type": "text",
+                                                                    "id": "kpwa_offline_message",
+                                                                    "name": "offline_message",
+                                                                    "placeholder": "인터넷 연결을 확인한 뒤 다시 시도해 주세요.",
+                                                                    "className": "kpwa-input",
+                                                                    "disabled": "{{_computed.isPluginReadOnly}}"
+                                                                }
+                                                            },
+                                                            {
+                                                                "type": "basic",
+                                                                "name": "Span",
+                                                                "if": "{{_local.errors?.offline_message}}",
+                                                                "props": {
+                                                                    "className": "kpwa-error"
+                                                                },
+                                                                "text": "{{_local.errors?.offline_message?.[0]}}"
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "id": "section_endpoints",
+                        "type": "basic",
+                        "name": "Div",
+                        "props": {
+                            "className": "kpwa-card"
+                        },
+                        "children": [
+                            {
+                                "type": "basic",
+                                "name": "Div",
+                                "props": {
+                                    "className": "kpwa-card__body"
+                                },
+                                "children": [
+                                    {
+                                        "type": "basic",
+                                        "name": "H3",
+                                        "props": {
+                                            "className": "kpwa-section-title"
+                                        },
+                                        "text": "$t:kimkee-pwa.settings.sections.endpoints"
+                                    },
+                                    {
+                                        "type": "basic",
+                                        "name": "Ul",
+                                        "props": {
+                                            "className": "kpwa-endpoint-list"
+                                        },
+                                        "children": [
+                                            {
+                                                "type": "basic",
+                                                "name": "Li",
+                                                "props": {
+                                                    "className": "kpwa-endpoint-item kpwa-hint"
+                                                },
+                                                "children": [
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Span",
+                                                        "props": {
+                                                            "className": "kpwa-code"
+                                                        },
+                                                        "text": "$t:kimkee-pwa.settings.endpoints.manifest"
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "type": "basic",
+                                                "name": "Li",
+                                                "props": {
+                                                    "className": "kpwa-endpoint-item kpwa-hint"
+                                                },
+                                                "children": [
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Span",
+                                                        "props": {
+                                                            "className": "kpwa-code"
+                                                        },
+                                                        "text": "$t:kimkee-pwa.settings.endpoints.sw"
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "type": "basic",
+                                                "name": "Li",
+                                                "props": {
+                                                    "className": "kpwa-endpoint-item kpwa-hint"
+                                                },
+                                                "children": [
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Span",
+                                                        "props": {
+                                                            "className": "kpwa-code"
+                                                        },
+                                                        "text": "$t:kimkee-pwa.settings.endpoints.offline"
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "type": "basic",
+                                                "name": "Li",
+                                                "props": {
+                                                    "className": "kpwa-endpoint-item kpwa-hint"
+                                                },
+                                                "children": [
+                                                    {
+                                                        "type": "basic",
+                                                        "name": "Span",
+                                                        "props": {
+                                                            "className": "kpwa-code"
+                                                        },
+                                                        "text": "$t:kimkee-pwa.settings.endpoints.icons"
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "id": "footer_buttons",
+                        "type": "basic",
+                        "name": "Div",
+                        "props": {
+                            "className": "kpwa-footer"
+                        },
+                        "children": [
+                            {
+                                "id": "cancel_button",
+                                "type": "basic",
+                                "name": "A",
+                                "actions": [
+                                    {
+                                        "type": "click",
+                                        "handler": "navigate",
+                                        "params": {
+                                            "bypassLeaveGuard": true
+                                        }
+                                    }
+                                ],
+                                "props": {
+                                    "href": "/admin/plugins",
+                                    "className": "kpwa-button kpwa-button--secondary"
+                                },
+                                "children": [
+                                    {
+                                        "type": "basic",
+                                        "name": "Span",
+                                        "text": "$t:common.cancel"
+                                    }
+                                ]
+                            },
+                            {
+                                "id": "save_button",
+                                "type": "basic",
+                                "name": "Button",
+                                "actions": [
+                                    {
+                                        "type": "click",
+                                        "handler": "sequence",
+                                        "actions": [
+                                            {
+                                                "handler": "setState",
+                                                "params": {
+                                                    "target": "local",
+                                                    "isSaving": true,
+                                                    "errors": null
+                                                }
+                                            },
+                                            {
+                                                "handler": "apiCall",
+                                                "target": "/api/admin/plugins/{{route.identifier}}/settings",
+                                                "auth_required": true,
+                                                "params": {
+                                                    "method": "PUT",
+                                                    "body": "{{_local.form}}"
+                                                },
+                                                "onSuccess": [
+                                                    {
+                                                        "handler": "setState",
+                                                        "params": {
+                                                            "target": "local",
+                                                            "hasChanges": false
+                                                        }
+                                                    },
+                                                    {
+                                                        "handler": "toast",
+                                                        "params": {
+                                                            "type": "success",
+                                                            "message": "$t:admin.plugins.settings.save_success"
+                                                        }
+                                                    },
+                                                    {
+                                                        "handler": "refetchDataSource",
+                                                        "params": {
+                                                            "dataSourceId": "settings"
+                                                        }
+                                                    },
+                                                    {
+                                                        "handler": "setState",
+                                                        "params": {
+                                                            "target": "local",
+                                                            "isSaving": false
+                                                        }
+                                                    }
+                                                ],
+                                                "onError": [
+                                                    {
+                                                        "handler": "setState",
+                                                        "params": {
+                                                            "target": "local",
+                                                            "isSaving": false,
+                                                            "errors": "{{error.errors}}"
+                                                        }
+                                                    },
+                                                    {
+                                                        "handler": "toast",
+                                                        "params": {
+                                                            "type": "error",
+                                                            "message": "{{error.message ?? '$t:admin.plugins.settings.save_error'}}"
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "props": {
+                                    "type": "button",
+                                    "disabled": "{{_computed.isPluginReadOnly || (!_local.hasChanges || _local.isSaving)}}",
+                                    "className": "kpwa-button kpwa-button--primary"
+                                },
+                                "children": [
+                                    {
+                                        "type": "basic",
+                                        "name": "Span",
+                                        "if": "{{!_local.isSaving}}",
+                                        "text": "$t:common.save"
+                                    },
+                                    {
+                                        "type": "basic",
+                                        "name": "Span",
+                                        "if": "{{_local.isSaving}}",
+                                        "text": "$t:common.saving"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

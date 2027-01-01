@@ -1,0 +1,305 @@
+<!-- PWA 앱 설정 플러그인 환경설정 화면 -->
+<layout name="plugin_settings" version="1.0.0" extends="_admin_base">
+  <meta leave_guard="{{_local.hasChanges === true}}" title="$t:kimkee-pwa.settings.title" description="$t:kimkee-pwa.settings.description"/>
+  <data-source id="settings" label_key="$t:kimkee-pwa.editor.data_source.settings" type="api" endpoint="/api/admin/plugins/{{route.identifier}}/settings" method="GET" :auto_fetch="true" :auth_required="true" initLocal="form" :refetchOnMount="true">
+    <error-handling>
+      <default>
+        <conditions>
+          <when if="{{error.refetch}}">
+            <toast type="error" message="$t:core.errors.refresh_failed"/>
+          </when>
+          <else>
+            <show-error-page errorCode="{{error.status}}" target="content"/>
+          </else>
+        </conditions>
+      </default>
+    </error-handling>
+  </data-source>
+  <computed name="isPluginReadOnly">{{settings?.data?.abilities?.can_update !== true}}</computed>
+  <permissions>
+    <permission>core.plugins.read</permission>
+  </permissions>
+  <slot name="content">
+    <div data-ref="plugin_settings_content" data-key="form" data-track-changes class="kpwa-settings">
+      <responsive on="640-1023" class-merge="kpwa-settings--md"/>
+      <responsive on="1024-" class-merge="kpwa-settings--lg"/>
+      <page-header data-type="composite" data-ref="page_header" title="$t:kimkee-pwa.settings.title" description="$t:kimkee-pwa.settings.description" backPath="/admin/plugins" backLabel="$t:admin.plugins.back_to_list"/>
+      <div data-ref="plugin_read_only_banner" data-if="{{_computed.isPluginReadOnly &amp;&amp; !!settings?.data}}" role="status" class="kpwa-alert">
+        <icon name="lock" class="kpwa-alert__icon"/>
+        <span class="kpwa-alert__text">$t:kimkee-pwa.plugin_read_only</span>
+      </div>
+      <div data-ref="notice_banner" class="kpwa-alert kpwa-alert--info">
+        <icon name="circle-info" class="kpwa-alert__icon"/>
+        <p class="kpwa-alert__text">$t:kimkee-pwa.settings.notice</p>
+      </div>
+      <div data-ref="validation_error" data-if="{{_local.errors}}" role="alert" class="kpwa-alert kpwa-alert--danger">
+        <icon name="triangle-exclamation" class="kpwa-alert__icon"/>
+        <div>
+          <h3 class="kpwa-label">$t:admin.plugins.settings.validation_error</h3>
+          <ul data-if="{{typeof _local.errors === 'object' &amp;&amp; Object.keys(_local.errors).length > 0}}" data-each="message in Object.entries(_local.errors ?? {}).flatMap(([field, messages]) => Array.isArray(messages) ? messages : [messages])" class="kpwa-error-list">
+            <li class="kpwa-alert__text">{{message}}</li>
+          </ul>
+        </div>
+      </div>
+      <div data-ref="settings_form" inert="{{_local.isSaving === true}}">
+        <div data-ref="section_general" class="kpwa-card">
+          <div class="kpwa-card__body">
+            <h3 class="kpwa-section-title">$t:kimkee-pwa.settings.sections.general</h3>
+          <div data-ref="field_enabled" class="kpwa-check-field">
+            <input type="checkbox" id="kpwa_enabled" name="enabled" class="kpwa-checkbox" disabled="{{_computed.isPluginReadOnly}}"/>
+            <div>
+              <label class="kpwa-label" htmlFor="kpwa_enabled">$t:kimkee-pwa.settings.fields.enabled.label</label>
+              <p class="kpwa-hint">$t:kimkee-pwa.settings.fields.enabled.hint</p>
+            </div>
+          </div>
+          <div data-ref="field_sw_enabled" class="kpwa-check-field">
+            <input type="checkbox" id="kpwa_sw_enabled" name="sw_enabled" class="kpwa-checkbox" disabled="{{_computed.isPluginReadOnly}}"/>
+            <div>
+              <label class="kpwa-label" htmlFor="kpwa_sw_enabled">$t:kimkee-pwa.settings.fields.sw_enabled.label</label>
+              <p class="kpwa-hint">$t:kimkee-pwa.settings.fields.sw_enabled.hint</p>
+            </div>
+          </div>
+          </div>
+        </div>
+        <div data-ref="section_app_info" class="kpwa-card">
+          <div class="kpwa-card__body">
+            <h3 class="kpwa-section-title">$t:kimkee-pwa.settings.sections.app_info</h3>
+          <div data-ref="field_app_name" class="kpwa-field">
+            <responsive on="1024-" class-merge="kpwa-field--wide"/>
+            <div>
+              <label class="kpwa-label" htmlFor="kpwa_app_name">$t:kimkee-pwa.settings.fields.app_name.label</label>
+              <p class="kpwa-hint">$t:kimkee-pwa.settings.fields.app_name.hint</p>
+            </div>
+            <div>
+              <input type="text" id="kpwa_app_name" name="app_name" placeholder="$t:kimkee-pwa.settings.fields.app_name.placeholder" class="kpwa-input" disabled="{{_computed.isPluginReadOnly}}"/>
+              <span data-if="{{_local.errors?.app_name}}" class="kpwa-error">{{_local.errors?.app_name?.[0]}}</span>
+            </div>
+          </div>
+          <div data-ref="field_short_name" class="kpwa-field">
+            <responsive on="1024-" class-merge="kpwa-field--wide"/>
+            <div>
+              <label class="kpwa-label" htmlFor="kpwa_short_name">$t:kimkee-pwa.settings.fields.short_name.label</label>
+              <p class="kpwa-hint">$t:kimkee-pwa.settings.fields.short_name.hint</p>
+            </div>
+            <div>
+              <input type="text" id="kpwa_short_name" name="short_name" placeholder="$t:kimkee-pwa.settings.fields.short_name.placeholder" class="kpwa-input" disabled="{{_computed.isPluginReadOnly}}"/>
+              <span data-if="{{_local.errors?.short_name}}" class="kpwa-error">{{_local.errors?.short_name?.[0]}}</span>
+            </div>
+          </div>
+          <div data-ref="field_description" class="kpwa-field">
+            <responsive on="1024-" class-merge="kpwa-field--wide"/>
+            <div>
+              <label class="kpwa-label" htmlFor="kpwa_description">$t:kimkee-pwa.settings.fields.description.label</label>
+              <p class="kpwa-hint">$t:kimkee-pwa.settings.fields.description.hint</p>
+            </div>
+            <div>
+              <input type="text" id="kpwa_description" name="description" placeholder="$t:kimkee-pwa.settings.fields.description.placeholder" class="kpwa-input" disabled="{{_computed.isPluginReadOnly}}"/>
+              <span data-if="{{_local.errors?.description}}" class="kpwa-error">{{_local.errors?.description?.[0]}}</span>
+            </div>
+          </div>
+          <div data-ref="field_start_url" class="kpwa-field">
+            <responsive on="1024-" class-merge="kpwa-field--wide"/>
+            <div>
+              <label class="kpwa-label" htmlFor="kpwa_start_url">$t:kimkee-pwa.settings.fields.start_url.label</label>
+              <p class="kpwa-hint">$t:kimkee-pwa.settings.fields.start_url.hint</p>
+            </div>
+            <div>
+              <input type="text" id="kpwa_start_url" name="start_url" placeholder="/" class="kpwa-input" disabled="{{_computed.isPluginReadOnly}}"/>
+              <span data-if="{{_local.errors?.start_url}}" class="kpwa-error">{{_local.errors?.start_url?.[0]}}</span>
+            </div>
+          </div>
+          </div>
+        </div>
+        <div data-ref="section_appearance" class="kpwa-card">
+          <div class="kpwa-card__body">
+            <h3 class="kpwa-section-title">$t:kimkee-pwa.settings.sections.appearance</h3>
+          <div data-ref="field_display" class="kpwa-field">
+            <responsive on="1024-" class-merge="kpwa-field--wide"/>
+            <div>
+              <label class="kpwa-label" htmlFor="kpwa_display">$t:kimkee-pwa.settings.fields.display.label</label>
+              <p class="kpwa-hint">$t:kimkee-pwa.settings.fields.display.hint</p>
+            </div>
+            <div>
+              <select id="kpwa_display" name="display" aria-label="$t:kimkee-pwa.settings.fields.display.label" class="kpwa-input" disabled="{{_computed.isPluginReadOnly}}">
+                <options>
+                  <option value="standalone">$t:kimkee-pwa.settings.fields.display.options.standalone</option>
+                  <option value="fullscreen">$t:kimkee-pwa.settings.fields.display.options.fullscreen</option>
+                  <option value="minimal-ui">$t:kimkee-pwa.settings.fields.display.options.minimal-ui</option>
+                  <option value="browser">$t:kimkee-pwa.settings.fields.display.options.browser</option>
+                </options>
+              </select>
+              <span data-if="{{_local.errors?.display}}" class="kpwa-error">{{_local.errors?.display?.[0]}}</span>
+            </div>
+          </div>
+          <div data-ref="field_orientation" class="kpwa-field">
+            <responsive on="1024-" class-merge="kpwa-field--wide"/>
+            <div>
+              <label class="kpwa-label" htmlFor="kpwa_orientation">$t:kimkee-pwa.settings.fields.orientation.label</label>
+              <p class="kpwa-hint">$t:kimkee-pwa.settings.fields.orientation.hint</p>
+            </div>
+            <div>
+              <select id="kpwa_orientation" name="orientation" aria-label="$t:kimkee-pwa.settings.fields.orientation.label" class="kpwa-input" disabled="{{_computed.isPluginReadOnly}}">
+                <options>
+                  <option value="any">$t:kimkee-pwa.settings.fields.orientation.options.any</option>
+                  <option value="portrait">$t:kimkee-pwa.settings.fields.orientation.options.portrait</option>
+                  <option value="landscape">$t:kimkee-pwa.settings.fields.orientation.options.landscape</option>
+                </options>
+              </select>
+              <span data-if="{{_local.errors?.orientation}}" class="kpwa-error">{{_local.errors?.orientation?.[0]}}</span>
+            </div>
+          </div>
+          <div data-ref="field_theme_color" class="kpwa-field">
+            <responsive on="1024-" class-merge="kpwa-field--wide"/>
+            <div>
+              <label class="kpwa-label" htmlFor="kpwa_theme_color">$t:kimkee-pwa.settings.fields.theme_color.label</label>
+              <p class="kpwa-hint">$t:kimkee-pwa.settings.fields.theme_color.hint</p>
+            </div>
+            <div>
+              <input type="text" id="kpwa_theme_color" name="theme_color" placeholder="#111827" class="kpwa-input" disabled="{{_computed.isPluginReadOnly}}"/>
+              <span data-if="{{_local.errors?.theme_color}}" class="kpwa-error">{{_local.errors?.theme_color?.[0]}}</span>
+            </div>
+          </div>
+          <div data-ref="field_background_color" class="kpwa-field">
+            <responsive on="1024-" class-merge="kpwa-field--wide"/>
+            <div>
+              <label class="kpwa-label" htmlFor="kpwa_background_color">$t:kimkee-pwa.settings.fields.background_color.label</label>
+              <p class="kpwa-hint">$t:kimkee-pwa.settings.fields.background_color.hint</p>
+            </div>
+            <div>
+              <input type="text" id="kpwa_background_color" name="background_color" placeholder="#ffffff" class="kpwa-input" disabled="{{_computed.isPluginReadOnly}}"/>
+              <span data-if="{{_local.errors?.background_color}}" class="kpwa-error">{{_local.errors?.background_color?.[0]}}</span>
+            </div>
+          </div>
+          </div>
+        </div>
+        <div data-ref="section_icons" class="kpwa-card">
+          <div class="kpwa-card__body">
+            <h3 class="kpwa-section-title">$t:kimkee-pwa.settings.sections.icons</h3>
+          <div data-ref="field_icon_192_url" class="kpwa-field">
+            <responsive on="1024-" class-merge="kpwa-field--wide"/>
+            <div>
+              <label class="kpwa-label" htmlFor="kpwa_icon_192_url">$t:kimkee-pwa.settings.fields.icon_192_url.label</label>
+              <p class="kpwa-hint">$t:kimkee-pwa.settings.fields.icon_192_url.hint</p>
+            </div>
+            <div>
+              <input type="text" id="kpwa_icon_192_url" name="icon_192_url" placeholder="$t:kimkee-pwa.settings.fields.icon_192_url.placeholder" class="kpwa-input" disabled="{{_computed.isPluginReadOnly}}"/>
+              <span data-if="{{_local.errors?.icon_192_url}}" class="kpwa-error">{{_local.errors?.icon_192_url?.[0]}}</span>
+            </div>
+          </div>
+          <div data-ref="field_icon_512_url" class="kpwa-field">
+            <responsive on="1024-" class-merge="kpwa-field--wide"/>
+            <div>
+              <label class="kpwa-label" htmlFor="kpwa_icon_512_url">$t:kimkee-pwa.settings.fields.icon_512_url.label</label>
+              <p class="kpwa-hint">$t:kimkee-pwa.settings.fields.icon_512_url.hint</p>
+            </div>
+            <div>
+              <input type="text" id="kpwa_icon_512_url" name="icon_512_url" placeholder="$t:kimkee-pwa.settings.fields.icon_512_url.placeholder" class="kpwa-input" disabled="{{_computed.isPluginReadOnly}}"/>
+              <span data-if="{{_local.errors?.icon_512_url}}" class="kpwa-error">{{_local.errors?.icon_512_url?.[0]}}</span>
+            </div>
+          </div>
+          <div data-ref="field_icon_maskable_url" class="kpwa-field">
+            <responsive on="1024-" class-merge="kpwa-field--wide"/>
+            <div>
+              <label class="kpwa-label" htmlFor="kpwa_icon_maskable_url">$t:kimkee-pwa.settings.fields.icon_maskable_url.label</label>
+              <p class="kpwa-hint">$t:kimkee-pwa.settings.fields.icon_maskable_url.hint</p>
+            </div>
+            <div>
+              <input type="text" id="kpwa_icon_maskable_url" name="icon_maskable_url" placeholder="$t:kimkee-pwa.settings.fields.icon_maskable_url.placeholder" class="kpwa-input" disabled="{{_computed.isPluginReadOnly}}"/>
+              <span data-if="{{_local.errors?.icon_maskable_url}}" class="kpwa-error">{{_local.errors?.icon_maskable_url?.[0]}}</span>
+            </div>
+          </div>
+          <div data-ref="field_apple_touch_icon_url" class="kpwa-field">
+            <responsive on="1024-" class-merge="kpwa-field--wide"/>
+            <div>
+              <label class="kpwa-label" htmlFor="kpwa_apple_touch_icon_url">$t:kimkee-pwa.settings.fields.apple_touch_icon_url.label</label>
+              <p class="kpwa-hint">$t:kimkee-pwa.settings.fields.apple_touch_icon_url.hint</p>
+            </div>
+            <div>
+              <input type="text" id="kpwa_apple_touch_icon_url" name="apple_touch_icon_url" placeholder="$t:kimkee-pwa.settings.fields.apple_touch_icon_url.placeholder" class="kpwa-input" disabled="{{_computed.isPluginReadOnly}}"/>
+              <span data-if="{{_local.errors?.apple_touch_icon_url}}" class="kpwa-error">{{_local.errors?.apple_touch_icon_url?.[0]}}</span>
+            </div>
+          </div>
+          </div>
+        </div>
+        <div data-ref="section_offline" class="kpwa-card">
+          <div class="kpwa-card__body">
+            <h3 class="kpwa-section-title">$t:kimkee-pwa.settings.sections.offline</h3>
+          <div data-ref="field_cache_version" class="kpwa-field">
+            <responsive on="1024-" class-merge="kpwa-field--wide"/>
+            <div>
+              <label class="kpwa-label" htmlFor="kpwa_cache_version">$t:kimkee-pwa.settings.fields.cache_version.label</label>
+              <p class="kpwa-hint">$t:kimkee-pwa.settings.fields.cache_version.hint</p>
+            </div>
+            <div>
+              <input type="text" id="kpwa_cache_version" name="cache_version" placeholder="v1" class="kpwa-input" disabled="{{_computed.isPluginReadOnly}}"/>
+              <span data-if="{{_local.errors?.cache_version}}" class="kpwa-error">{{_local.errors?.cache_version?.[0]}}</span>
+            </div>
+          </div>
+          <div data-ref="field_offline_title" class="kpwa-field">
+            <responsive on="1024-" class-merge="kpwa-field--wide"/>
+            <div>
+              <label class="kpwa-label" htmlFor="kpwa_offline_title">$t:kimkee-pwa.settings.fields.offline_title.label</label>
+              <p class="kpwa-hint">$t:kimkee-pwa.settings.fields.offline_title.hint</p>
+            </div>
+            <div>
+              <input type="text" id="kpwa_offline_title" name="offline_title" placeholder="오프라인 상태입니다" class="kpwa-input" disabled="{{_computed.isPluginReadOnly}}"/>
+              <span data-if="{{_local.errors?.offline_title}}" class="kpwa-error">{{_local.errors?.offline_title?.[0]}}</span>
+            </div>
+          </div>
+          <div data-ref="field_offline_message" class="kpwa-field">
+            <responsive on="1024-" class-merge="kpwa-field--wide"/>
+            <div>
+              <label class="kpwa-label" htmlFor="kpwa_offline_message">$t:kimkee-pwa.settings.fields.offline_message.label</label>
+              <p class="kpwa-hint">$t:kimkee-pwa.settings.fields.offline_message.hint</p>
+            </div>
+            <div>
+              <input type="text" id="kpwa_offline_message" name="offline_message" placeholder="인터넷 연결을 확인한 뒤 다시 시도해 주세요." class="kpwa-input" disabled="{{_computed.isPluginReadOnly}}"/>
+              <span data-if="{{_local.errors?.offline_message}}" class="kpwa-error">{{_local.errors?.offline_message?.[0]}}</span>
+            </div>
+          </div>
+          </div>
+        </div>
+      </div>
+      <div data-ref="section_endpoints" class="kpwa-card">
+        <div class="kpwa-card__body">
+          <h3 class="kpwa-section-title">$t:kimkee-pwa.settings.sections.endpoints</h3>
+          <ul class="kpwa-endpoint-list">
+            <li class="kpwa-endpoint-item kpwa-hint"><span class="kpwa-code">$t:kimkee-pwa.settings.endpoints.manifest</span></li>
+            <li class="kpwa-endpoint-item kpwa-hint"><span class="kpwa-code">$t:kimkee-pwa.settings.endpoints.sw</span></li>
+            <li class="kpwa-endpoint-item kpwa-hint"><span class="kpwa-code">$t:kimkee-pwa.settings.endpoints.offline</span></li>
+            <li class="kpwa-endpoint-item kpwa-hint"><span class="kpwa-code">$t:kimkee-pwa.settings.endpoints.icons</span></li>
+          </ul>
+        </div>
+      </div>
+      <div data-ref="footer_buttons" class="kpwa-footer">
+        <a href="/admin/plugins" data-ref="cancel_button" class="kpwa-button kpwa-button--secondary">
+          <on type="click">
+            <navigate :bypassLeaveGuard="true"/>
+          </on>
+          <span>$t:common.cancel</span>
+        </a>
+        <button data-ref="save_button" type="button" disabled="{{_computed.isPluginReadOnly || (!_local.hasChanges || _local.isSaving)}}" class="kpwa-button kpwa-button--primary">
+          <on type="click">
+            <sequence>
+              <set-state target="local" :isSaving="true" :errors="null"/>
+              <api-call :auth_required="true" target="/api/admin/plugins/{{route.identifier}}/settings" method="PUT" body="{{_local.form}}">
+                <success>
+                  <set-state target="local" :hasChanges="false"/>
+                  <toast type="success" message="$t:admin.plugins.settings.save_success"/>
+                  <refetch-data-source dataSourceId="settings"/>
+                  <set-state target="local" :isSaving="false"/>
+                </success>
+                <fail>
+                  <set-state target="local" :isSaving="false" errors="{{error.errors}}"/>
+                  <toast type="error" message="{{error.message ?? '$t:admin.plugins.settings.save_error'}}"/>
+                </fail>
+              </api-call>
+            </sequence>
+          </on>
+          <span data-if="{{!_local.isSaving}}">$t:common.save</span>
+          <span data-if="{{_local.isSaving}}">$t:common.saving</span>
+        </button>
+      </div>
+    </div>
+  </slot>
+</layout>
