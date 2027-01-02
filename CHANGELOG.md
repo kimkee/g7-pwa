@@ -29,3 +29,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/lang/ko/).
 - `/plugins/kimkee-pwa/offline` 및 `/plugins/kimkee-pwa/offline.css` 오프라인 안내 화면 (인라인 스크립트/스타일 미사용)
 - 기본 PNG 아이콘(`180x180`, `192x192`, `512x512`, `maskable 512x512`) 내장 및 서빙 라우트
 - 비활성화 시 기존 서비스 워커 자동 해제 및 캐시 정리
+
+## [1.0.6] - 2027-01-02
+- 기타수정
